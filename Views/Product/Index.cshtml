@@ -1,0 +1,242 @@
+﻿@model List<ElectronyatShop.Models.Product>
+@{
+    ViewData["Title"] = "Home - Discover Amazing Tech";
+}
+
+@section Links {
+    <link rel="stylesheet" href="~/css/Product/styles.css" />
+    <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico" />
+}
+
+@section Scripts {
+    <script src="~/js/ProductIndex.js"></script>
+}
+
+<!-- Products Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+    <div class="container px-4 px-lg-5">
+        
+        @if (Model != null && Model.Any())
+        {
+            <!-- Section Header -->
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-4 fw-bold text-gradient mb-3">Featured Products</h2>
+                <p class="lead text-muted mb-4">Discover our latest collection of premium tech products</p>
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="search-container mb-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-search text-muted"></i>
+                                </span>
+                                <input type="text" class="form-control border-start-0 search-input" 
+                                       placeholder="Search products..." id="productSearch">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-2 row-cols-xl-3 justify-content-center" id="productGrid">
+                @foreach (var product in Model)
+                {
+                    <div class="col mb-5 product-item" data-aos="fade-up" data-aos-delay="@(Model.IndexOf(product) * 100)">
+                        <div class="card product-card h-100 border-0 shadow-sm">
+                            <!-- Sale Badge -->
+                            @if (product.DiscountPercentage > 0)
+                            {
+                                <div class="position-absolute top-0 end-0 m-3 z-index-1">
+                                    <span class="badge bg-danger rounded-pill px-3 py-2">
+                                        -@product.DiscountPercentage%
+                                    </span>
+                                </div>
+                            }
+
+                            <!-- Product Image -->
+                            <div class="position-relative overflow-hidden">
+                                <img class="card-img-top" src="~/Images/@product.Image" alt="@product.Name" 
+                                     style="height: 280px; object-fit: cover; transition: transform 0.3s ease;" />
+                                <div class="image-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+                                     style="background: rgba(0,0,0,0.7); opacity: 0; transition: opacity 0.3s ease;">
+                                    <a href="~/Product/Details/@product.Id" class="btn btn-primary btn-lg rounded-pill">
+                                        <i class="fas fa-eye me-2"></i>View Details
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Product Details -->
+                            <div class="card-body p-4 d-flex flex-column">
+                                <div class="text-center flex-grow-1">
+                                    <!-- Product Category -->
+                                    <div class="mb-2">
+                                        <span class="badge bg-light text-dark rounded-pill px-3 py-1">
+                                            @product.Type
+                                        </span>
+                                    </div>
+
+                                    <!-- Product Name -->
+                                    <h5 class="fw-bold mb-3 product-title">@product.Name</h5>
+
+                                    <!-- Product Description -->
+                                    <p class="text-muted small mb-3" style="min-height: 40px;">
+                                        @(product.Description.Length > 80 ? product.Description.Substring(0, 80) + "..." : product.Description)
+                                    </p>
+
+                                    <!-- Availability -->
+                                    <div class="mb-3">
+                                        @if (product.AvailableQuantity > 0)
+                                        {
+                                            <span class="badge bg-success rounded-pill">
+                                                <i class="fas fa-check me-1"></i>In Stock (@product.AvailableQuantity left)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger rounded-pill">
+                                                <i class="fas fa-times me-1"></i>Out of Stock
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <!-- Pricing -->
+                                <div class="text-center mb-4">
+                                    @if (product.DiscountPercentage > 0)
+                                    {
+                                        <div class="price-section">
+                                            <span class="text-muted text-decoration-line-through fs-6">
+                                                $@product.Price.ToString("F2")
+                                            </span>
+                                            <br>
+                                            <span class="text-success fw-bold fs-4">
+                                                $@product.ActualPrice.ToString("F2")
+                                            </span>
+                                            <br>
+                                            <small class="text-success">
+                                                Save $@((product.Price - product.ActualPrice).ToString("F2"))
+                                            </small>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-primary fw-bold fs-4">
+                                            $@product.Price.ToString("F2")
+                                        </span>
+                                    }
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="mt-auto">
+                                    <div class="d-grid gap-2">
+                                        <a class="btn btn-primary rounded-pill" href="~/Product/Details/@product.Id">
+                                            <i class="fas fa-eye me-2"></i>View Details
+                                        </a>
+                                        @if (product.AvailableQuantity > 0)
+                                        {
+                                            <button class="btn btn-outline-success rounded-pill add-to-cart-btn"
+                                                    data-product-id="@product.Id" data-loading>
+                                                <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-outline-secondary rounded-pill" disabled>
+                                                <i class="fas fa-ban me-2"></i>Out of Stock
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- No Search Results -->
+            <div id="noResults" class="text-center py-5" style="display: none;">
+                <div class="mb-4">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No products found</h4>
+                    <p class="text-muted">Try adjusting your search terms</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="text-center py-5" data-aos="fade-up">
+                <div class="mb-4">
+                    <i class="fas fa-box-open fa-4x text-muted mb-4"></i>
+                    <h3 class="fw-bold mb-3">No Products Available</h3>
+                    <p class="text-muted lead mb-4">
+                        We're working hard to stock our shelves with amazing products. Check back soon!
+                    </p>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="~/Admin" class="btn btn-primary btn-lg rounded-pill">
+                            <i class="fas fa-plus me-2"></i>Add Products (Admin)
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<script>
+// Product search functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('productSearch');
+    const productItems = document.querySelectorAll('.product-item');
+    const noResults = document.getElementById('noResults');
+    
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+            
+            productItems.forEach(item => {
+                const productTitle = item.querySelector('.product-title').textContent.toLowerCase();
+                const productDescription = item.querySelector('.text-muted').textContent.toLowerCase();
+                
+                if (productTitle.includes(searchTerm) || productDescription.includes(searchTerm)) {
+                    item.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            if (noResults) {
+                noResults.style.display = visibleCount === 0 && searchTerm !== '' ? 'block' : 'none';
+            }
+        });
+    }
+    
+    // Image hover effects
+    document.querySelectorAll('.product-card').forEach(card => {
+        const img = card.querySelector('.card-img-top');
+        const overlay = card.querySelector('.image-overlay');
+        
+        card.addEventListener('mouseenter', function() {
+            if (img) img.style.transform = 'scale(1.1)';
+            if (overlay) overlay.style.opacity = '1';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            if (img) img.style.transform = 'scale(1)';
+            if (overlay) overlay.style.opacity = '0';
+        });
+    });
+    
+    // Add to cart functionality (placeholder)
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const productId = this.dataset.productId;
+            // Add your cart logic here
+            console.log('Adding product to cart:', productId);
+        });
+    });
+});
+</script>

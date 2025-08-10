@@ -1,0 +1,251 @@
+﻿@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService Authorize
+@{
+    var authorizationResult = await Authorize.AuthorizeAsync(User, "AdminRole");
+    var utcNowYear = DateTime.UtcNow.Year;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ElectrOnline Shop</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="~/css/modern-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ionicons.min.css">
+    
+    @await RenderSectionAsync("Links", required: false)
+</head>
+<body class="modern-theme">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top modern-navbar" id="mainNav">
+        <div class="container px-4">
+            <a class="navbar-brand modern-brand" asp-area="" asp-controller="@(authorizationResult.Succeeded ? "Admin" : "Product")" asp-action="Index">
+                <i class="fas fa-bolt brand-icon"></i>
+                <span class="brand-text">ElectrOnline</span>
+            </a>
+            
+            <button class="navbar-toggler modern-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarResponsive">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="@(authorizationResult.Succeeded ? "Admin" : "Product")" asp-action="Index">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    @if (authorizationResult.Succeeded)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Admin" asp-action="New">
+                                <i class="fas fa-plus me-1"></i>Add Product
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Cart" asp-action="Index">
+                                <i class="fas fa-shopping-cart me-1"></i>Cart
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Order" asp-action="Index">
+                                <i class="fas fa-box me-1"></i>Orders
+                            </a>
+                        </li>
+                    }
+                </ul>
+                <div class="navbar-nav ms-3">
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    @{
+        var controller = ViewContext.RouteData.Values["Controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["Action"]?.ToString();
+        var isHomePage = (controller == "Product" && action == "Index");
+    }
+
+    @if (isHomePage)
+    {
+        <!-- Hero Section -->
+        <header class="hero-section" id="hero">
+            <div class="hero-overlay"></div>
+            <div class="container px-4 px-lg-5 hero-content">
+                <div class="text-center text-white" data-aos="fade-up" data-aos-duration="1000">
+                    <h1 class="hero-title display-3 fw-bold mb-4">
+                        Welcome to <span class="gradient-text">ElectrOnline Shop</span>
+                    </h1>
+                    <p class="hero-subtitle lead fw-normal mb-5">
+                        Discover the latest in tech innovation - Laptops, Gaming Gear, Accessories & More
+                    </p>
+                    <div class="hero-features" data-aos="fade-up" data-aos-delay="200">
+                        <div class="row justify-content-center">
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="feature-item">
+                                    <i class="fas fa-shipping-fast feature-icon"></i>
+                                    <p class="feature-text">Fast Delivery</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="feature-item">
+                                    <i class="fas fa-shield-alt feature-icon"></i>
+                                    <p class="feature-text">Secure Payment</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="feature-item">
+                                    <i class="fas fa-headset feature-icon"></i>
+                                    <p class="feature-text">24/7 Support</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="feature-item">
+                                    <i class="fas fa-award feature-icon"></i>
+                                    <p class="feature-text">Best Quality</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator">
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </header>
+    }
+
+    <!-- Main Content -->
+    <main role="main" class="main-content @(isHomePage ? "has-hero" : "no-hero")">
+        @RenderBody()
+    </main>
+    <!-- Footer -->
+    <footer class="modern-footer">
+        <div class="footer-content">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
+                        <div class="footer-section">
+                            <h3 class="footer-title">
+                                <i class="fas fa-bolt me-2"></i>
+                                ElectrOnline Shop
+                            </h3>
+                            <p class="footer-description">
+                                Your premier destination for cutting-edge technology and electronic innovations. 
+                                Quality products, exceptional service, unbeatable prices.
+                            </p>
+                            <div class="social-links">
+                                <a href="https://www.linkedin.com/in/mohamedhusseineladwy/" class="social-link linkedin">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="https://github.com/moheladwy" class="social-link github">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="https://www.facebook.com/mohamed.h.eladwy" class="social-link facebook">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-2 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="200">
+                        <div class="footer-section">
+                            <h5 class="footer-subtitle">Quick Links</h5>
+                            <ul class="footer-links">
+                                <li><a href="#" class="footer-link">Home</a></li>
+                                <li><a href="#" class="footer-link">Products</a></li>
+                                <li><a href="#" class="footer-link">About Us</a></li>
+                                <li><a href="#" class="footer-link">Contact</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-2 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="300">
+                        <div class="footer-section">
+                            <h5 class="footer-subtitle">Categories</h5>
+                            <ul class="footer-links">
+                                <li><a href="#" class="footer-link">Laptops</a></li>
+                                <li><a href="#" class="footer-link">Gaming</a></li>
+                                <li><a href="#" class="footer-link">Accessories</a></li>
+                                <li><a href="#" class="footer-link">Components</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="400">
+                        <div class="footer-section">
+                            <h5 class="footer-subtitle">Stay Connected</h5>
+                            <p class="footer-newsletter-text">Subscribe to get updates on new products and exclusive offers!</p>
+                            <div class="newsletter-form">
+                                <div class="input-group">
+                                    <input type="email" class="form-control newsletter-input" placeholder="Enter your email">
+                                    <button class="btn newsletter-btn" type="button">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p class="copyright-text">
+                            &copy; <span id="currentYear"></span> ElectrOnline Shop. All rights reserved.
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <p class="developer-credit">
+                            Crafted with <i class="fas fa-heart text-danger"></i> by 
+                            <a href="#" target="_blank" class="developer-link">Mohammed Misab</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        document.getElementById('currentYear').innerHTML = new Date().getFullYear().toString();
+    </script>
+    
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- Bootstrap & jQuery -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    
+    <!-- Custom Scripts -->
+    <script src="~/js/modern-theme.js"></script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
